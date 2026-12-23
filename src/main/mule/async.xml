@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="e8aeab6c-4195-4dda-b26d-18aef811d4df" >
+		<http:listener-connection host="0.0.0.0" port="8081" />
+	</http:listener-config>
+	<flow name="asyncFlow" doc:id="d89724c2-ec13-4da4-aacd-75398512e37d" >
+		<http:listener doc:name="Listener" doc:id="2c6f5667-b0dc-424c-9d9e-fec22a0b0f62" config-ref="HTTP_Listener_config" path="/async"/>
+		<logger level="INFO" doc:name="Logger" doc:id="69ba0b03-7894-4fe2-a745-72e76f28bf32" message="flow started"/>
+		<ee:transform doc:name="Transform Message" doc:id="ec4e3427-6996-4943-909a-cdac4c9936f9" >
+			<ee:message >
+				<ee:set-payload ><![CDATA["async flow in main flow"]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<set-variable value="#[payload]" doc:name="Set Variable" doc:id="fa3910d7-445b-4036-8773-3c6c2bf751a6" variableName="var1"/>
+		<async doc:name="Async" doc:id="18c8f828-7396-4b62-8e98-4a7a836f48cd" >
+			<flow-ref doc:name="Flow Reference" doc:id="8d15d14e-9251-4ee0-9c0f-5ed88a88ae71" name="asyncSub_Flow" />
+			<logger level="INFO" doc:name="Logger" doc:id="d3357136-fd62-4244-9ef3-a793fde3f9ca" message="#[payload]"/>
+		</async>
+		<ee:transform doc:name="Transform Message" doc:id="50d2f249-bd84-4b6d-96c8-0703cc337939" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload
+]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="End logger" doc:id="8c6a31dc-39b1-4922-8c9e-683c29203639" message="#[payload]"/>
+	</flow>
+	<sub-flow name="asyncSub_Flow" doc:id="ccd12e02-141e-4b09-897e-8f410f293982" >
+		<ee:transform doc:name="Transform Message" doc:id="a0f19519-7efc-44ae-81b0-26d025319209" >
+			<ee:message >
+				<ee:set-payload ><![CDATA["asyc flow in private flow"]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="Logger" doc:id="42a92942-63db-424b-814c-baef863570c8" message="private flow started"/>
+		<set-variable value="#[payload]" doc:name="Set Variable" doc:id="8b257f84-5e0f-4a59-9ed8-c161427fa61f" variableName="var2"/>
+		<logger level="INFO" doc:name="Logger" doc:id="e715b6ba-db45-44f2-a703-ed4f42c1e457" message="flow ended  in private flow"/>
+		<logger level="INFO" doc:name="Logger" doc:id="8945e1eb-a4a4-42ef-9974-1db4c46775fc" message="#[payload]"/>
+	</sub-flow>
+</mule>
